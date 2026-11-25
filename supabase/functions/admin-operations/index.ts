@@ -1,6 +1,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { corsHeaders } from '../_shared/cors.ts'
+import { getUserLinkState, type UserReferenceCheck } from '../_shared/accountSafety.ts'
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -45,6 +46,42 @@ Deno.serve(async (req) => {
       })
     }
 
+    const findAuthUserByEmail = async (email: string) => {
+      let page = 1
+      while (true) {
+        const { data, error } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 100 })
+        if (error) return { user: null, error }
+        const found = data.users.find(user => user.email?.toLowerCase() === email.toLowerCase())
+        if (found) return { user: found, error: null }
+        if (data.users.length < 100) return { user: null, error: null }
+        page++
+      }
+    }
+
+    const getUserReferences = (userId: string): Promise<UserReferenceCheck[]> => Promise.all([
+      supabaseAdmin.from('institutes').select('id').eq('user_id', userId).limit(1),
+      supabaseAdmin.from('user_roles').select('id').eq('user_id', userId).limit(1),
+      supabaseAdmin.from('profiles').select('id').eq('user_id', userId).limit(1),
+      supabaseAdmin.from('students').select('id').eq('user_id', userId).limit(1),
+      supabaseAdmin.from('teachers').select('id').eq('user_id', userId).limit(1),
+      supabaseAdmin.from('attendance').select('id').eq('marked_by', userId).limit(1),
+      supabaseAdmin.from('teacher_attendance').select('id').eq('marked_by', userId).limit(1),
+      supabaseAdmin.from('attendance_sessions').select('id').eq('triggered_by', userId).limit(1),
+      supabaseAdmin.from('fees').select('id').eq('updated_by', userId).limit(1),
+      supabaseAdmin.from('fee_history').select('id').eq('updated_by', userId).limit(1),
+    ])
+
+    const removeDuplicateOrphan = async (email: string): Promise<'removed' | 'linked' | 'unknown'> => {
+      const { user, error } = await findAuthUserByEmail(email)
+      if (error || !user) return 'unknown'
+
+      const linkState = getUserLinkState(await getUserReferences(user.id))
+      if (linkState !== 'orphan') return linkState
+
+      const { error: deleteError } = await supabaseAdmin.auth.admin.deleteUser(user.id)
+      return deleteError ? 'unknown' : 'removed'
+    }
+
     const body = await req.json()
     const { action } = body
 
@@ -63,25 +100,18 @@ Deno.serve(async (req) => {
       })
 
       if (firstError && firstError.message.includes('already been registered')) {
-        // Find and clean up orphaned auth user
-        let page = 1
-        let found = null
-        while (!found) {
-          const { data: { users } } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 100 })
-          if (!users || users.length === 0) break
-          found = users.find(u => u.email === email)
-          page++
+        const cleanupState = await removeDuplicateOrphan(email)
+        if (cleanupState === 'linked') {
+          return new Response(JSON.stringify({ error: 'Registration number is already in use.' }), {
+            status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
         }
-        if (found) {
-          await supabaseAdmin.from('fees').delete().eq('student_id', found.id)
-          await supabaseAdmin.from('batch_students').delete().eq('student_id', found.id)
-          await supabaseAdmin.from('attendance').delete().eq('student_id', found.id)
-          await supabaseAdmin.from('students').delete().eq('user_id', found.id)
-          await supabaseAdmin.from('user_roles').delete().eq('user_id', found.id)
-          await supabaseAdmin.from('profiles').delete().eq('user_id', found.id)
-          await supabaseAdmin.auth.admin.deleteUser(found.id)
+        if (cleanupState !== 'removed') {
+          return new Response(JSON.stringify({ error: 'Could not verify the existing account safely.' }), {
+            status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
         }
-        // Retry creation
+
         const { data: retryData, error: retryError } = await supabaseAdmin.auth.admin.createUser({
           email,
           password,
@@ -168,21 +198,18 @@ Deno.serve(async (req) => {
       })
 
       if (firstError && firstError.message.includes('already been registered')) {
-        let page = 1
-        let found = null
-        while (!found) {
-          const { data: { users } } = await supabaseAdmin.auth.admin.listUsers({ page, perPage: 100 })
-          if (!users || users.length === 0) break
-          found = users.find(u => u.email === email)
-          page++
+        const cleanupState = await removeDuplicateOrphan(email)
+        if (cleanupState === 'linked') {
+          return new Response(JSON.stringify({ error: 'Email address is already in use.' }), {
+            status: 409, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
         }
-        if (found) {
-          await supabaseAdmin.from('batch_teachers').delete().eq('teacher_id', found.id)
-          await supabaseAdmin.from('teachers').delete().eq('user_id', found.id)
-          await supabaseAdmin.from('user_roles').delete().eq('user_id', found.id)
-          await supabaseAdmin.from('profiles').delete().eq('user_id', found.id)
-          await supabaseAdmin.auth.admin.deleteUser(found.id)
+        if (cleanupState !== 'removed') {
+          return new Response(JSON.stringify({ error: 'Could not verify the existing account safely.' }), {
+            status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' }
+          })
         }
+
         const { data: retryData, error: retryError } = await supabaseAdmin.auth.admin.createUser({
           email,
           password,

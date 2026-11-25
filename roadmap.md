@@ -1,5 +1,10 @@
 # Theme update
 
+## Selected security findings
+- [x] Protect linked student and teacher accounts during duplicate provisioning.
+- [x] Neutralize formula-leading spreadsheet export values.
+- [x] Verify and update only the three selected findings.
+
 - [x] Replace the main logo and app icons with the supplied outlined logo; transparent charcoal footer verified on desktop/mobile, login logo decoded, all five icons served correctly, no runtime errors.
 
 - [x] Apply shared black/gold theme and accessible semantic status colors.

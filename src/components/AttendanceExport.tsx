@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { safeSpreadsheetCell } from '@/lib/utils';
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from '@/components/ui/dialog';
@@ -41,7 +42,8 @@ export const AttendanceExportButton = ({ filename, getData, disabled, title = 'D
       const data = getData();
       if (!data || data.rows.length === 0) { toast.error('No data to export'); return; }
 
-      const sheet = XLSX.utils.aoa_to_sheet([data.headers, ...data.rows]);
+      const safeRows = data.rows.map(row => row.map(safeSpreadsheetCell));
+      const sheet = XLSX.utils.aoa_to_sheet([data.headers, ...safeRows]);
       if (format === 'csv') {
         const csv = XLSX.utils.sheet_to_csv(sheet);
         const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
