@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ClipboardList, DollarSign, User } from 'lucide-react';
 import StudentProfile from '@/components/profiles/StudentProfile';
 import { SortableTH, useSort } from '@/components/SortableTable';
+import { getMonthEndDate } from '@/lib/utils';
 
 const StudentDashboard = () => {
   const { user, loading } = useAuth();
@@ -85,8 +86,7 @@ const StudentAttendanceTab = ({ studentId }: { studentId: string }) => {
   useEffect(() => {
     const fetch = async () => {
       const firstDay = `${filterMonth}-01`;
-      const [year, month] = filterMonth.split('-').map(Number);
-      const lastDay = new Date(year, month, 0).toISOString().split('T')[0];
+      const lastDay = getMonthEndDate(filterMonth);
 
       let query = supabase
         .from('attendance')

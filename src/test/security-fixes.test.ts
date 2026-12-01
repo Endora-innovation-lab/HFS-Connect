@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { safeSpreadsheetCell } from '@/lib/utils';
+import { getMonthEndDate, safeSpreadsheetCell } from '@/lib/utils';
 import { getUserLinkState } from '../../supabase/functions/_shared/accountSafety';
 
 describe('selected security protections', () => {
@@ -28,5 +28,11 @@ describe('selected security protections', () => {
     expect(safeSpreadsheetCell('\t=1+1')).toBe("'\t=1+1");
     expect(safeSpreadsheetCell('Silambam')).toBe('Silambam');
     expect(safeSpreadsheetCell(1300)).toBe(1300);
+  });
+
+  it('includes the final calendar day in monthly attendance filters', () => {
+    expect(getMonthEndDate('2026-10')).toBe('2026-10-31');
+    expect(getMonthEndDate('2026-02')).toBe('2026-02-28');
+    expect(getMonthEndDate('2024-02')).toBe('2024-02-29');
   });
 });

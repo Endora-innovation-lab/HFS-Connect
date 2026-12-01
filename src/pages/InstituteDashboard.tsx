@@ -19,6 +19,7 @@ import { AttendanceRangeTable, FeesRangeTable } from '@/components/RangeMatrix';
 import { AttendanceExportButton } from '@/components/AttendanceExport';
 import { FeeGameSummary, FeeTabs, summaryExport } from '@/components/FeeGameSummary';
 import MasterSearch, { MasterNavigateTarget } from '@/components/MasterSearch';
+import { getMonthEndDate } from '@/lib/utils';
 
 import {
   fetchInstituteIdSettings, InstituteIdSettings,
@@ -138,8 +139,7 @@ const OverviewTab = ({ instituteId }: { instituteId: string }) => {
         feeMonth = filterDate.substring(0, 7);
       } else if (filterType === 'monthly') {
         firstDay = `${filterMonth}-01`;
-        const [year, month] = filterMonth.split('-').map(Number);
-        lastDay = new Date(year, month, 0).toISOString().split('T')[0];
+        lastDay = getMonthEndDate(filterMonth);
         feeMonth = filterMonth;
       } else {
         firstDay = `${filterYear}-01-01`;
@@ -1977,8 +1977,7 @@ const AttendanceTab = ({ instituteId }: { instituteId: string }) => {
       lastDay = filterDate;
     } else if (filterType === 'monthly') {
       firstDay = `${filterMonth}-01`;
-      const [year, month] = filterMonth.split('-').map(Number);
-      lastDay = new Date(year, month, 0).toISOString().split('T')[0];
+      lastDay = getMonthEndDate(filterMonth);
     } else {
       firstDay = `${filterYear}-01-01`;
       lastDay = `${filterYear}-12-31`;

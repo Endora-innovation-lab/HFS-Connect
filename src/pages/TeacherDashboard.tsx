@@ -14,6 +14,7 @@ import { ClipboardList, DollarSign, Layers, Search, UserCheck, BarChart3, Layout
 import TeacherProfile from '@/components/profiles/TeacherProfile';
 import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend } from 'recharts';
 import { SortableTH, useSort } from '@/components/SortableTable';
+import { getMonthEndDate } from '@/lib/utils';
 
 const TeacherDashboard = () => {
   const { user, instituteId, loading } = useAuth();
@@ -90,8 +91,7 @@ const OverviewTab = ({ teacherId, instituteId }: { teacherId: string; instituteI
   useEffect(() => {
     const load = async () => {
       const firstDay = `${month}-01`;
-      const [y, m] = month.split('-').map(Number);
-      const lastDay = new Date(y, m, 0).toISOString().split('T')[0];
+      const lastDay = getMonthEndDate(month);
       const { data } = await supabase
         .from('teacher_attendance')
         .select('status, date, batch_id, batches(name)')
@@ -375,8 +375,7 @@ const MyAttendanceTab = ({ teacherId, instituteId, userId }: { teacherId: string
   // Load history for selected month
   const fetchHistory = async () => {
     const firstDay = `${historyMonth}-01`;
-    const [year, month] = historyMonth.split('-').map(Number);
-    const lastDay = new Date(year, month, 0).toISOString().split('T')[0];
+    const lastDay = getMonthEndDate(historyMonth);
 
     const { data } = await supabase
       .from('teacher_attendance')
