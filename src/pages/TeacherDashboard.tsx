@@ -330,6 +330,8 @@ const MyAttendanceTab = ({ teacherId, instituteId, userId }: { teacherId: string
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [status, setStatus] = useState<string>('absent');
   const [history, setHistory] = useState<any[]>([]);
+  const [historyPage, setHistoryPage] = useState(1);
+  const historyPageSize = 20;
   const [historyMonth, setHistoryMonth] = useState(() => {
     const now = new Date();
     return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
@@ -393,6 +395,8 @@ const MyAttendanceTab = ({ teacherId, instituteId, userId }: { teacherId: string
     batch: (h: any) => (h.batches as any)?.name || '',
     status: (h: any) => h.status || '',
   });
+  const historyPageCount = Math.max(1, Math.ceil(sortedHistory.length / historyPageSize));
+  const pagedHistory = sortedHistory.slice((historyPage - 1) * historyPageSize, historyPage * historyPageSize);
 
   const handleSave = async () => {
     if (!selectedBatch) {
@@ -454,7 +458,7 @@ const MyAttendanceTab = ({ teacherId, instituteId, userId }: { teacherId: string
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h3 className="font-semibold">My History</h3>
-          <Input type="month" value={historyMonth} onChange={e => setHistoryMonth(e.target.value)} className="w-48" />
+          <Input type="month" value={historyMonth} onChange={e => { setHistoryMonth(e.target.value); setHistoryPage(1); }} className="w-48" />
         </div>
         <div className="rounded-lg border bg-card overflow-x-auto">
           <table className="w-full text-sm">
@@ -467,9 +471,9 @@ const MyAttendanceTab = ({ teacherId, instituteId, userId }: { teacherId: string
               </tr>
             </thead>
             <tbody>
-              {sortedHistory.map((h, index) => (
+              {pagedHistory.map((h, index) => (
                 <tr key={h.id} className="border-t">
-                  <td className="p-3">{index + 1}</td>
+                  <td className="p-3">{(historyPage - 1) * historyPageSize + index + 1}</td>
                   <td className="p-3">{h.date}</td>
                   <td className="p-3">{(h.batches as any)?.name || '-'}</td>
                   <td className="p-3"><StatusBadge status={h.status} /></td>
@@ -481,6 +485,22 @@ const MyAttendanceTab = ({ teacherId, instituteId, userId }: { teacherId: string
             </tbody>
           </table>
         </div>
+        {history.length > 0 && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span className="text-sm text-muted-foreground">
+              Showing {(historyPage - 1) * historyPageSize + 1}–{Math.min(historyPage * historyPageSize, sortedHistory.length)} of {sortedHistory.length}
+            </span>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" onClick={() => setHistoryPage(page => Math.max(1, page - 1))} disabled={historyPage === 1}>
+                Previous
+              </Button>
+              <span className="min-w-20 text-center text-sm text-muted-foreground">Page {historyPage} of {historyPageCount}</span>
+              <Button variant="outline" size="sm" onClick={() => setHistoryPage(page => Math.min(historyPageCount, page + 1))} disabled={historyPage >= historyPageCount}>
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
