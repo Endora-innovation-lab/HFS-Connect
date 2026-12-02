@@ -109,7 +109,10 @@ const StudentDobPicker = ({ value, onChange }: { value: string; onChange: (value
           {value || <span>Select date (dd-mm-yyyy)</span>}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent
+        className="z-[60] max-h-[var(--radix-popper-available-height)] w-auto overflow-y-auto p-0"
+        align="start"
+      >
         <Calendar
           mode="single"
           selected={selectedDate}
