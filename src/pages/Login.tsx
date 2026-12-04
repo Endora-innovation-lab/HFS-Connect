@@ -170,7 +170,7 @@ const Login = () => {
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
-                  placeholder={activeRole === 'student' ? 'DOB (ddmmyyyy)' : activeRole === 'teacher' ? 'Last 4 digits of phone + birth year' : 'Enter password'}
+                  placeholder={activeRole === 'student' ? 'DOB (dd-mm-yyyy)' : activeRole === 'teacher' ? 'Last 4 digits of phone + birth year' : 'Enter password'}
                 />
                 <button
                   type="button"

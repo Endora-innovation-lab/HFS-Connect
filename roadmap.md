@@ -1,5 +1,9 @@
 # Theme update
 
+## Login and Vercel lockfile
+- [x] Show the student password format as DOB (dd-mm-yyyy).
+- [x] Synchronize the lockfile for Vercel frozen installs.
+
 ## Selected security findings
 - [x] Protect linked student and teacher accounts during duplicate provisioning.
 - [x] Neutralize formula-leading spreadsheet export values.
