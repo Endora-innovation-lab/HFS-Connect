@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Plus, Pencil, Trash2, Users, BookOpen, ClipboardList, DollarSign, Layers, Search, BarChart3, AlertTriangle, LayoutDashboard, GraduationCap, User, CalendarIcon } from 'lucide-react';
+import { Plus, Pencil, Trash2, Users, BookOpen, ClipboardList, DollarSign, Layers, Search, BarChart3, AlertTriangle, LayoutDashboard, GraduationCap, User } from 'lucide-react';
 import InstituteProfile from '@/components/profiles/InstituteProfile';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
@@ -19,9 +19,7 @@ import { AttendanceRangeTable, FeesRangeTable } from '@/components/RangeMatrix';
 import { AttendanceExportButton } from '@/components/AttendanceExport';
 import { FeeGameSummary, FeeTabs, summaryExport } from '@/components/FeeGameSummary';
 import MasterSearch, { MasterNavigateTarget } from '@/components/MasterSearch';
-import { cn, formatStudentDob, getMonthEndDate, parseStudentDob } from '@/lib/utils';
-import { Calendar } from '@/components/ui/calendar';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { dateInputToStudentDob, getMonthEndDate, studentDobToDateInput } from '@/lib/utils';
 
 import {
   fetchInstituteIdSettings, InstituteIdSettings,
@@ -87,48 +85,6 @@ const InstituteDashboard = () => {
       {activeTab === 'fees' && <FeesTab instituteId={instituteId} />}
       {activeTab === 'profile' && <InstituteProfile instituteId={instituteId} />}
     </DashboardLayout>
-  );
-};
-
-const StudentDobPicker = ({ value, onChange }: { value: string; onChange: (value: string) => void }) => {
-  const [open, setOpen] = useState(false);
-  const selectedDate = value ? parseStudentDob(value) : undefined;
-
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          aria-label="Select date of birth"
-          aria-required="true"
-          aria-expanded={open}
-          className={cn('w-full justify-start text-left font-normal', !selectedDate && 'text-muted-foreground')}
-        >
-          <CalendarIcon className="h-4 w-4" />
-          {value || <span>Select date (dd-mm-yyyy)</span>}
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent
-        className="z-[60] max-h-[var(--radix-popper-available-height)] w-auto overflow-y-auto p-0"
-        align="start"
-      >
-        <Calendar
-          mode="single"
-          selected={selectedDate}
-          onSelect={(date) => {
-            if (!date) return;
-            onChange(formatStudentDob(date));
-            setOpen(false);
-          }}
-          captionLayout="dropdown-buttons"
-          fromYear={1900}
-          toYear={new Date().getFullYear()}
-          initialFocus
-          className="p-3 pointer-events-auto"
-        />
-      </PopoverContent>
-    </Popover>
   );
 };
 
@@ -713,7 +669,7 @@ const StudentsTab = ({ instituteId, hasBatches, focus }: { instituteId: string; 
                     placeholder={settings?.auto_student_id ? (addGameId ? 'Set Institute & Game prefix to generate' : 'Select a game to generate') : 'e.g. STU0001'}
                   />
                 </div>
-                <div className="space-y-1.5"><Label>DOB (dd-mm-yyyy)</Label><StudentDobPicker value={dob} onChange={setDob} /></div>
+                <div><Label>Date of Birth</Label><Input type="date" value={studentDobToDateInput(dob)} onChange={e => setDob(dateInputToStudentDob(e.target.value))} required /></div>
                 <div><Label>Parent / Guardian Name</Label><Input value={parentName} onChange={e => setParentName(e.target.value)} placeholder="Full name" /></div>
                 <div><Label>Parent Mobile Number</Label><Input value={parentPhone} onChange={e => setParentPhone(e.target.value)} /></div>
                 <div><Label>Emergency Contact Number</Label><Input value={emergencyContact} onChange={e => setEmergencyContact(e.target.value)} /></div>
@@ -856,9 +812,9 @@ const StudentsTab = ({ instituteId, hasBatches, focus }: { instituteId: string; 
               <p className="text-xs text-muted-foreground mt-1">Used as login username. Changing it updates the student's login automatically.</p>
             </div>
             <div>
-              <Label>DOB (dd-mm-yyyy)</Label>
-              <StudentDobPicker value={dob} onChange={setDob} />
-              <p className="text-xs text-muted-foreground mt-1">Used as login password. Changing it updates the student's password automatically.</p>
+              <Label>Date of Birth</Label>
+              <Input type="date" value={studentDobToDateInput(dob)} onChange={e => setDob(dateInputToStudentDob(e.target.value))} required />
+              <p className="text-xs text-muted-foreground mt-1">Used as login password in dd-mm-yyyy format. Changing it updates the student's password automatically.</p>
             </div>
             <div><Label>Parent / Guardian Name</Label><Input value={parentName} onChange={e => setParentName(e.target.value)} /></div>
             <div><Label>Parent Mobile Number</Label><Input value={parentPhone} onChange={e => setParentPhone(e.target.value)} /></div>

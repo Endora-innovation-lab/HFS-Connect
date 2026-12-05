@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { formatStudentDob, parseStudentDob } from '@/lib/utils';
+import {
+  dateInputToStudentDob,
+  formatStudentDob,
+  parseStudentDob,
+  studentDobToDateInput,
+} from '@/lib/utils';
 
 describe('student date of birth format', () => {
   it('formats calendar dates as dd-mm-yyyy', () => {
@@ -10,6 +15,18 @@ describe('student date of birth format', () => {
     const date = parseStudentDob('15-08-2015');
     expect(date).toBeInstanceOf(Date);
     expect(date ? formatStudentDob(date) : undefined).toBe('15-08-2015');
+  });
+
+  it('converts the native date input value to the student password format', () => {
+    expect(dateInputToStudentDob('2015-08-15')).toBe('15-08-2015');
+  });
+
+  it('preloads an existing student DOB into the native date input', () => {
+    expect(studentDobToDateInput('15-08-2015')).toBe('2015-08-15');
+  });
+
+  it('rejects invalid native date input values', () => {
+    expect(dateInputToStudentDob('2015-02-31')).toBe('');
   });
 
   it('rejects malformed or impossible dates', () => {

@@ -26,3 +26,16 @@ export function parseStudentDob(value: string): Date | undefined {
   const parsed = parse(value, 'dd-MM-yyyy', new Date());
   return isValid(parsed) && format(parsed, 'dd-MM-yyyy') === value ? parsed : undefined;
 }
+
+export function studentDobToDateInput(value: string): string {
+  const parsed = parseStudentDob(value);
+  return parsed ? format(parsed, 'yyyy-MM-dd') : '';
+}
+
+export function dateInputToStudentDob(value: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return '';
+  const parsed = parse(value, 'yyyy-MM-dd', new Date());
+  return isValid(parsed) && format(parsed, 'yyyy-MM-dd') === value
+    ? formatStudentDob(parsed)
+    : '';
+}
